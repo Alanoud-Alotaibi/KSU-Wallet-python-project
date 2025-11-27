@@ -1,5 +1,3 @@
-# needs changes
-
 from sqlalchemy import Column, String, Float
 from database import Base
 
@@ -13,7 +11,12 @@ class Wallet(Base):
     def __init__(self, wallet_number, wallet_type, balance=0.0):
         self.wallet_number = wallet_number
         self.wallet_type = wallet_type
-        if (wallet_type == "student" or wallet_type == "Student")
-            self.balance = 1000
-        else
+
+        # Normalize type to lowercase for safety
+        wallet_type = wallet_type.lower()
+
+        # Default balance logic
+        if wallet_type == "student":
+            self.balance = 1000.0
+        else:
             self.balance = balance
