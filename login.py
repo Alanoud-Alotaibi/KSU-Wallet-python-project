@@ -86,4 +86,4 @@ class Login_window:
 
 
 if __name__ == "__main__":
-    Login_window(root)
+    Login_window()
