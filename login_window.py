@@ -87,3 +87,4 @@ class Login_window:
 
 if __name__ == "__main__":
     Login_window()
+    # end class
