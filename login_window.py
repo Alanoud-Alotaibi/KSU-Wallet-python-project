@@ -1,18 +1,18 @@
 import tkinter as tk
 from tkinter import messagebox
 from database import SessionLocal
-from student import Student
+from Student import Student
 from admin import Admin
 
 class Login_window:
-    def __init__(self, root):
-        self.root = root
-        root.title("Login")
-        root.geometry("350x500")
+    def __init__(self):
+        self.root = tk.Tk()
+        self.root.title("Login")
+        self.root.geometry("350x500")
 
-        tk.Label(root, text="Login Page", font=("Arial", 16)).pack(pady=20)
+        tk.Label(self.root, text="Login Page", font=("Arial", 16)).pack(pady=20)
 
-        frame = tk.Frame(root)
+        frame = tk.Frame(self.root)
         frame.pack(pady=10)
 
         tk.Label(frame, text="ID:").grid(row=0, column=0, pady=5)
@@ -23,11 +23,13 @@ class Login_window:
         self.pass_entry = tk.Entry(frame, width=20, show="*")
         self.pass_entry.grid(row=1, column=1, pady=5)
 
-        self.msg = tk.Label(root, text="", fg="red")
+        self.msg = tk.Label(self.root, text="", fg="red")
         self.msg.pack(pady=5)
 
-        tk.Button(root, text="Login", width=15, command=self.check_login)\
+        tk.Button(self.root, text="Login", width=15, command=self.check_login)\
             .pack(pady=20)
+
+        self.root.mainloop()
 
     def check_login(self):
         user_id = self.id_entry.get()
@@ -84,6 +86,4 @@ class Login_window:
 
 
 if __name__ == "__main__":
-    root = tk.Tk()
-    LoginWindow(root)
-    root.mainloop()
+    Login_window()
