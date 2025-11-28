@@ -12,3 +12,6 @@ class KSUEntity(Base):
         balance = Column(Integer, default=0)
         created_date = Column(DateTime,default=datetime.now)
 
+        def __init__(self, id, name, wallet_number, wallet_type, balance, created_date):
+                self.name = name
+                self.wallet_number = wallet_number
