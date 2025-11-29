@@ -1,6 +1,9 @@
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
 
-Base = declarative_base()
-engine = create_engine("sqlite:///ksuwallet.db", echo=False)
+DATABASE_URL = "sqlite:///university.db"
+
+engine = create_engine(DATABASE_URL, echo=False)
 SessionLocal = sessionmaker(bind=engine)
+Base = declarative_base()
