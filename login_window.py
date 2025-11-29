@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import messagebox
 from database import SessionLocal
-from student import Student
+from Student import Student
 from admin import Admin
 
 class Login_window:
