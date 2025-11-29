@@ -3,6 +3,7 @@ from tkinter import messagebox
 from database import SessionLocal
 from Student import Student
 from admin import Admin
+from admin_window import AdminWindow
 
 class Login_window:
     def __init__(self):
@@ -31,61 +32,51 @@ class Login_window:
         self.root.mainloop()
 
     def check_login(self):
-        user_id = self.id_entry.get()
-        password = self.pass_entry.get()
+        user_id = self.id_entry.get().strip()
+        password = self.pass_entry.get().strip()
 
-        if user_id == "" or password == "":
-            self.msg.config(text="Please fill everything")
+        if not user_id or not password:
+            self.msg.config(text="Please fill in all fields")
             return
 
         if not user_id.isdigit() or len(user_id) != 10:
-            self.msg.config(text="ID must be 10 numbers")
+            self.msg.config(text="ID must be exactly 10 digits")
             return
 
         db = SessionLocal()
 
-        students = db.query(Student).all()
-        stu = None
-        for s in students:
-            if s.student_id == int(user_id) and s.password == password:
-                stu = s
-                break
-
+        # Check student login
+        stu = db.query(Student).filter_by(student_id=user_id, password=password).first()
         if stu:
-            messagebox.showinfo("Done", f"Welcome {stu.first_name}")
+            messagebox.showinfo("Login Success", f"Welcome {stu.first_name}!")
             self.open_student(stu)
             db.close()
             return
 
-        admins = db.query(Admin).all()
-        adm = None
-        for a in admins:
-            if a.admin_id == int(user_id) and a.password == password:
-                adm = a
-                break
-
+        # Check admin login
+        adm = db.query(Admin).filter_by(admin_id=user_id, password=password).first()
         if adm:
-            messagebox.showinfo("Done", f"Welcome {adm.name}")
+            messagebox.showinfo("Login Success", f"Welcome Admin {adm.admin_id}!")
             self.open_admin(adm)
             db.close()
             return
 
-        self.msg.config(text="Wrong ID or password")
+        self.msg.config(text="Invalid ID or password")
         db.close()
 
     def open_student(self, stu):
-        w = tk.Toplevel(self.root)
-        w.title("Student Page")
-        w.geometry("300x200")
-        tk.Label(w, text=f"Student: {stu.first_name} {stu.last_name}").pack(pady=20)
+
+        self.root.destroy()
+        import tkinter as tk
+        from student_wallet import StudentWalletWindow
+        root = tk.Tk()
+        StudentWalletWindow(root, student_id=stu.student_id)
+        root.mainloop()
 
     def open_admin(self, adm):
-        w = tk.Toplevel(self.root)
-        w.title("Admin Page")
-        w.geometry("300x200")
-        tk.Label(w, text=f"Admin: {adm.name}").pack(pady=20)
+        self.root.destroy()
+        AdminWindow()
 
 
 if __name__ == "__main__":
     Login_window()
-# end class

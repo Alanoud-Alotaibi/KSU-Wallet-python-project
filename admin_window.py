@@ -5,147 +5,163 @@ from KSUEntity import KSUEntity
 from datetime import datetime
 import random
 
-session = SessionLocal()
 
-root = tk.Tk()
-root.title("KSU Entity Management – Admin")
-root.geometry("450x450")
+class AdminWindow:
+    def __init__(self):
+        """Initialize Admin Window"""
+        self.session = SessionLocal()
 
-notebook = ttk.Notebook(root)
-notebook.pack(expand=True, fill="both")
+        # Root window
+        self.root = tk.Tk()
+        self.root.title("KSU Entity Management – Admin")
+        self.root.geometry("500x500")
 
-#  VIEW TAB
-tab_view = tk.Frame(notebook)
-notebook.add(tab_view, text="View")
+        # Notebook (tabs)
+        self.notebook = ttk.Notebook(self.root)
+        self.notebook.pack(expand=True, fill="both")
 
-label1 = tk.Label(tab_view, text="Registered KSU Entities:", font=("Arial", 12))
-label1.pack(pady=10)
+        # Create tabs
+        self.setup_view_tab()
+        self.setup_add_tab()
+        self.setup_manage_tab()
 
-entity_combo = ttk.Combobox(tab_view, width=40, state="readonly")
-entity_combo.pack(pady=10)
+        self.root.mainloop()
 
+    # ==========================
+    # VIEW TAB
+    # ==========================
+    def setup_view_tab(self):
+        tab_view = tk.Frame(self.notebook)
+        self.notebook.add(tab_view, text="View")
 
-def load_entities():
-    entities = session.query(KSUEntity).all()
-    names = []
-    for e in entities:
-        names.append(e.name)
-    entity_combo["values"] = names
+        tk.Label(tab_view, text="Registered KSU Entities:", font=("Arial", 12)).pack(pady=10)
 
+        self.entity_combo = ttk.Combobox(tab_view, width=40, state="readonly")
+        self.entity_combo.pack(pady=10)
 
-load_entities()
+        self.balance_label = tk.Label(tab_view, text="", font=("Arial", 12))
+        self.balance_label.pack(pady=10)
 
-balance_label = tk.Label(tab_view, text="", font=("Arial", 12))
-balance_label.pack(pady=10)
+        # ✅ This calls the method defined below
+        tk.Button(tab_view, text="View Balance", command=self.show_balance).pack(pady=5)
 
+        self.load_entities()
 
-def show_balance():
-    name = entity_combo.get()
-    if name == "":
-        messagebox.showerror("Error", "Please select an entity")
-        return
+    def load_entities(self):
+        """Populate the dropdown with all entities"""
+        entities = self.session.query(KSUEntity).all()
+        self.entity_combo["values"] = [e.name for e in entities]
 
-    entity = session.query(KSUEntity).filter_by(name=name).first()
-    if entity:
-        balance_label.config(text=f"Current balance: {entity.balance} SR")
+    def show_balance(self):
+        """Display the selected entity's balance"""
+        name = self.entity_combo.get()
+        if not name:
+            messagebox.showerror("Error", "Please select an entity")
+            return
 
+        entity = self.session.query(KSUEntity).filter_by(name=name).first()
+        if entity:
+            self.balance_label.config(text=f"Current balance: {entity.balance:.2f} SR")
+        else:
+            messagebox.showerror("Error", "Entity not found")
 
-btn_balance = tk.Button(tab_view, text="View Balance", command=show_balance)
-btn_balance.pack(pady=5)
+    # ==========================
+    # ADD TAB
+    # ==========================
+    def setup_add_tab(self):
+        tab_add = tk.Frame(self.notebook)
+        self.notebook.add(tab_add, text="Add")
 
-# ADD TAB
-tab_add = tk.Frame(notebook)
-notebook.add(tab_add, text="Add")
+        tk.Label(tab_add, text="Create New KSU Entity:", font=("Arial", 12)).pack(pady=10)
+        tk.Label(tab_add, text="Entity Name:", font=("Arial", 12)).pack(pady=5)
 
-label2 = tk.Label(tab_add, text="Create New KSU Entity:", font=("Arial", 12))
-label2.pack(pady=10)
+        self.entity_entry = tk.Entry(tab_add, width=30, font=("Arial", 10))
+        self.entity_entry.pack(pady=5)
 
-entity_label = tk.Label(tab_add, text="Entity Name:", font=("Arial", 12))
-entity_label.pack(pady=5)
+        tk.Button(tab_add, text="Submit", command=self.add_entity).pack(pady=15)
 
-entity_entry = tk.Entry(tab_add, width=30, font=("Arial", 10))
-entity_entry.pack(pady=5)
+    def add_entity(self):
+        """Add a new entity record"""
+        name = self.entity_entry.get().strip()
 
+        if not name:
+            messagebox.showerror("Error", "Please enter an entity name")
+            return
 
-def add_entity():
-    name = entity_entry.get().strip()
+        check = self.session.query(KSUEntity).filter_by(name=name).first()
+        if check:
+            messagebox.showerror("Error", "Entity already exists!")
+            return
 
-    if name == "":
-        messagebox.showerror("Error", "Please enter an entity name")
-        return
+        wallet_number = str(random.randint(1000000000, 9999999999))
+        new_entity = KSUEntity(name=name, wallet_number=wallet_number)
+        self.session.add(new_entity)
+        self.session.commit()
 
-    check = session.query(KSUEntity).filter_by(name=name).first()
-    if check:
-        messagebox.showerror("Error", "Entity already exists!")
-        return
+        messagebox.showinfo(
+            "Success",
+            f"Entity '{name}' created successfully!\n"
+            f"Wallet Number: {wallet_number}\n"
+            f"Type: KSU\n"
+            f"Initial Balance: 0 SR\n"
+            f"Created: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"
+        )
 
-    wallet_number = str(random.randint(1000000000, 9999999999))
+        self.entity_entry.delete(0, tk.END)
+        self.load_entities()
 
-    new_entity = KSUEntity(
-        name=name,
-        wallet_number=wallet_number
-    )
+    # ==========================
+    # MANAGE TAB
+    # ==========================
+    def setup_manage_tab(self):
+        tab_manage = tk.Frame(self.notebook)
+        self.notebook.add(tab_manage, text="Manage")
 
-    session.add(new_entity)
-    session.commit()
+        tk.Button(
+            tab_manage, text="Pay Stipends",
+            command=self.pay_stipends, width=20, height=2
+        ).pack(pady=15)
 
-    messagebox.showinfo("Success",
-                        f"Entity '{name}' created successfully!\n"
-                        f"Wallet Number: {wallet_number}\n"
-                        f"Type: KSU\n"
-                        f"Initial Balance: 0 SR\n"
-                        f"Created: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+        tk.Button(
+            tab_manage, text="Cash Out",
+            command=self.cash_out, width=20, height=2
+        ).pack(pady=15)
 
-    entity_entry.delete(0, tk.END)
-    load_entities()
+        tk.Button(
+            tab_manage, text="Back to Sign Up",
+            command=self.go_back, width=20, height=2
+        ).pack(pady=15)
 
+    def pay_stipends(self):
+        """Deposit 1000 SR to each student's wallet"""
+        try:
+            from Student import Student
+            from wallet import Wallet
 
-btn_submit = tk.Button(tab_add, text="Submit", command=add_entity)
-btn_submit.pack(pady=15)
+            students = self.session.query(Student).all()
+            count = 0
+            for s in students:
+                wallet = self.session.query(Wallet).filter_by(wallet_number=s.wallet_number).first()
+                if wallet:
+                    wallet.balance += 1000
+                    count += 1
 
-# manage tab
+            self.session.commit()
+            messagebox.showinfo("Success", f"1000 SR added to {count} student wallets.")
+        except Exception as e:
+            messagebox.showerror("Error", str(e))
 
-tab_manage = tk.Frame(notebook)
-notebook.add(tab_manage, text="Manage")
+    def cash_out(self):
+        """Reset all entity balances to 0"""
+        entities = self.session.query(KSUEntity).all()
+        for e in entities:
+            e.balance = 0
+        self.session.commit()
+        messagebox.showinfo("Success", "All entity balances reset to zero.")
 
-
-def pay_stipends():
-    from Student import Student
-
-    students = session.query(Student).all()
-
-    for student in students:
-        student.balance += 1000
-
-    session.commit()
-    messagebox.showinfo("Success", "1000SR have been deposited to all students wallets.")
-
-
-btn_pay_stipends = tk.Button(tab_manage, text="Pay Stipends", command=pay_stipends, width=20, height=2)
-btn_pay_stipends.pack(pady=15)
-
-
-def cash_out():
-    entities = session.query(KSUEntity).all()
-
-    for entity in entities:
-        entity.balance = 0
-
-    session.commit()
-    messagebox.showinfo("Success", "All KSU entities wallets have been balanced to zero.")
-
-
-btn_cash_out = tk.Button(tab_manage, text="Cash Out", command=cash_out, width=20, height=2)
-btn_cash_out.pack(pady=15)
-
-
-def go_back():
-    root.destroy()
-    import signup
-
-
-btn_back = tk.Button(tab_manage, text="Back to sign up", command=go_back, width=20, height=2)
-btn_back.pack(pady=15)
-
-
-root.mainloop()
+    def go_back(self):
+        """Return to sign-up window"""
+        self.session.close()
+        self.root.destroy()
+        from signup import signup
+        signup()

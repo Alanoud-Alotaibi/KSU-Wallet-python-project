@@ -108,7 +108,11 @@ class signup:
         if len(id) != 10 or not id.isdigit():
             tkinter.messagebox.showinfo('Error', 'Student ID must be 10 digits')
             submit = False
-        # if id in db say already in db
+        db = SessionLocal()
+        stu = db.query(Student).filter_by(student_id=id).first()
+        if stu:
+            tkinter.messagebox.showinfo('Error', 'Account with this ID already exists')
+            submit = False
 
         password = self.pass_entry.get()
         if len(password) <6 or not password.isalnum():

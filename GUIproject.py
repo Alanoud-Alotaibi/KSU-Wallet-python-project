@@ -27,7 +27,7 @@ def initialize_database():
     if student_count < 2:
         wallet1 = generate_wallet(session, "student")
         s1 = Student(
-            student_id="1234567890",
+            student_id="123454321",
             first_name="Demo",
             last_name="User",
             email="demo@student.ksu.edu.sa",
