@@ -85,7 +85,3 @@ class Login_window:
         w.geometry("300x200")
         tk.Label(w, text=f"Admin: {adm.name}").pack(pady=20)
 
-
-if __name__ == "__main__":
-    Login_window()
-# last updated on class login window
