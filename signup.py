@@ -3,10 +3,9 @@ import tkinter.messagebox
 import random
 from wallet import Wallet
 from database import SessionLocal
-from login_window import Login_window
-from student import Student
-from sqlalchemy import insert
-from student_wallet_window import StudentWalletWindow
+from login import Login_window
+from Student import Student
+from student_wallet import StudentWalletWindow
 
 class signup:
     def __init__(self):
@@ -110,7 +109,7 @@ class signup:
             submit = False
 
         password = self.pass_entry.get()
-        if len(password) < 6 or not password.isalnum():
+        if len(password) <6 or not password.isalnum():
             tkinter.messagebox.showinfo('Error', 'Password must be atleast 6 digits or letters')
             submit = False
 
@@ -128,16 +127,18 @@ class signup:
         if submit:
             db = SessionLocal()
             wallet_num = self.generate_unique_wallet(db)
-            wallet = Wallet(wallet_num, "student") # creates a new instance of wallet for this student
-            db.add(wallet) #stores the wallet int he database
+            wallet = Wallet(wallet_num, "student")  # creates a new instance of wallet for this student
+            db.add(wallet)  # stores the wallet int he database
 
-            student = Student( student_id=id, first_name=first, last_name=last, email=email, phone=phone, password=password, wallet_number=wallet_num )
+            student = Student(student_id=id, first_name=first, last_name=last, email=email, phone=phone,
+                              password=password, wallet_number=wallet_num)
             db.add(student)
 
             db.commit()
             db.close()
 
             self.main_window.destroy()
-            StudentWalletWindow(student_id= id)
+            StudentWalletWindow(student_id=id)
+
 
 
