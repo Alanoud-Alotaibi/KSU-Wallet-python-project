@@ -26,8 +26,7 @@ class Login_window:
         self.msg = tk.Label(self.root, text="", fg="red")
         self.msg.pack(pady=5)
 
-        tk.Button(self.root, text="Login", width=15, command=self.check_login)\
-            .pack(pady=20)
+        tk.Button(self.root, text="Login", width=15, command=self.check_login).pack(pady=20)
 
         self.root.mainloop()
 
@@ -45,11 +44,12 @@ class Login_window:
 
         db = SessionLocal()
 
-        # check student
-        stu = db.query(Student).filter(
-            Student.wallet_number == user_id,
-            Student.password == password
-        ).first()
+        students = db.query(Student).all()
+        stu = None
+        for s in students:
+            if s.id == int(user_id) and s.password == password:
+                stu = s
+                break
 
         if stu:
             messagebox.showinfo("Done", f"Welcome {stu.first_name}")
@@ -57,11 +57,12 @@ class Login_window:
             db.close()
             return
 
-        # check admin
-        adm = db.query(Admin).filter(
-            Admin.admin_id == int(user_id),
-            Admin.password == password
-        ).first()
+        admins = db.query(Admin).all()
+        adm = None
+        for a in admins:
+            if a.admin_id == int(user_id) and a.password == password:
+                adm = a
+                break
 
         if adm:
             messagebox.showinfo("Done", f"Welcome {adm.name}")
@@ -87,4 +88,4 @@ class Login_window:
 
 if __name__ == "__main__":
     Login_window()
-    #end class login window
+# last updated on class login window
