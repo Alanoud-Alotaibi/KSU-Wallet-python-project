@@ -101,4 +101,50 @@ def add_entity():
 btn_submit = tk.Button(tab_add, text="Submit", command=add_entity)
 btn_submit.pack(pady=15)
 
+
+#manage tab
+
+tab_manage= tk.Frame(notebook)
+notebook.add(tab_manage, text="Manage")
+
+
+def pay_stipends():
+    from Student import Student
+
+    students= session.query(Student).all()
+
+    for student in students:
+        student.balance +=1000
+
+    session.commit()
+    messagebox.showinfo("Success", "1000SR have been deposited to all students wallets.")
+
+
+btn_pay_stipends= tk.Button(tab_manage,text="Pay Stipends",command=pay_stipends,width=20,height=2)
+btn_pay_stipends.pack(pady=15)
+
+
+def cash_out():
+    entities= session.query(KSUEntity).all()
+
+    for entity in entities:
+        entity.balance=0
+
+    session.commit()
+    messagebox.showinfo("Success", "All KSU entities wallets have been balanced to zero.")
+
+btn_cash_out= tk.Button(tab_manage,text="Cash Out",command=cash_out,width=20,height=2)
+btn_cash_out.pack(pady=15)
+
+
+def go_back():
+    root.destroy()
+    import signup_window
+
+btn_back= tk.Button(tab_manage,text="Back to sign up",command=go_back,width=20,height=2)
+btn_back.pack(pady=15)
+
+
 root.mainloop()
+
+

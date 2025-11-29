@@ -5,7 +5,6 @@ from wallet import Wallet
 from database import SessionLocal
 from login import Login_window
 from Student import Student
-from sqlalchemy import insert
 from student_wallet import StudentWalletWindow
 
 class signup:
@@ -128,14 +127,18 @@ class signup:
         if submit:
             db = SessionLocal()
             wallet_num = self.generate_unique_wallet(db)
-            stmt = insert(Student).values(first_name=self.first_entry, last_name = self.last_entry,
-            id = self.id_entry, password = self.pass_entry, email = self.email_entry, phone_num = self.phone_entry,
-            wallet_number = wallet_num)
-            with db.connect() as connection:
-                connection.execute(stmt)
-                connection.commit()
+            wallet = Wallet(wallet_num, "student")  # creates a new instance of wallet for this student
+            db.add(wallet)  # stores the wallet int he database
+
+            student = Student(student_id=id, first_name=first, last_name=last, email=email, phone=phone,
+                              password=password, wallet_number=wallet_num)
+            db.add(student)
+
+            db.commit()
+            db.close()
+
             self.main_window.destroy()
-            StudentWalletWindow()
+            StudentWalletWindow(student_id=id)
 
 
 
