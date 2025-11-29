@@ -47,7 +47,7 @@ class Login_window:
         students = db.query(Student).all()
         stu = None
         for s in students:
-            if s.id == int(user_id) and s.password == password:
+            if s.student_id == int(user_id) and s.password == password:
                 stu = s
                 break
 
