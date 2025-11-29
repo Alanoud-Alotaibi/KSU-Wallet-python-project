@@ -1,7 +1,7 @@
 import tkinter as tk
 from database import Base, engine, SessionLocal
 from admin import Admin
-from student import Student
+from Student import Student
 from wallet import Wallet
 from KSUEntity import KSUEntity
 from signup_window import signup
@@ -33,7 +33,7 @@ def initialize_database():
             first_name="Demo",
             last_name="User",
             email="demo@student.ksu.edu.sa",
-            phone="0555555555",
+            phone_num = "0555555555",
             password="student123",
             wallet_number=wallet1,
         )
@@ -45,7 +45,7 @@ def initialize_database():
             first_name="Example",
             last_name="Person",
             email="example@student.ksu.edu.sa",
-            phone="0566666666",
+            phone_num = "0566666666",
             password="student123",
             wallet_number=wallet2,
         )
