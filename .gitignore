@@ -1,0 +1,14 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Databases
+*.db
+database
+
+# Local IDE configs
+.idea/
+.vscode/
+.agents/
+.gemini/
