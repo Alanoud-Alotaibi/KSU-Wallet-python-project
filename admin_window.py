@@ -13,12 +13,23 @@ class AdminWindow:
 
         # Root window
         self.root = tk.Tk()
-        self.root.title("KSU Entity Management – Admin")
-        self.root.geometry("500x500")
+        self.root.title("KSU Wallet - Admin Console")
+        self.root.geometry("480x480")
+        self.root.configure(bg="#F4F6F9")
+
+        # Bind closing event to release db connection
+        self.root.protocol("WM_DELETE_WINDOW", self.on_close)
+
+        # Style tab design
+        style = ttk.Style()
+        style.theme_use('default')
+        style.configure('TNotebook', background='#F4F6F9', borderwidth=0)
+        style.configure('TNotebook.Tab', font=('Segoe UI', 10, 'bold'), padding=[15, 6], background='#E0E0E0')
+        style.map('TNotebook.Tab', background=[('selected', '#FFFFFF')], foreground=[('selected', '#006633')])
 
         # Notebook (tabs)
         self.notebook = ttk.Notebook(self.root)
-        self.notebook.pack(expand=True, fill="both")
+        self.notebook.pack(expand=True, fill="both", padx=15, pady=15)
 
         # Create tabs
         self.setup_view_tab()
@@ -31,19 +42,44 @@ class AdminWindow:
     # VIEW TAB
     # ==========================
     def setup_view_tab(self):
-        tab_view = tk.Frame(self.notebook)
-        self.notebook.add(tab_view, text="View")
+        tab_view = tk.Frame(self.notebook, bg="#FFFFFF", padx=20, pady=20)
+        self.notebook.add(tab_view, text="View Balance")
 
-        tk.Label(tab_view, text="Registered KSU Entities:", font=("Arial", 12)).pack(pady=10)
+        tk.Label(
+            tab_view, 
+            text="Registered KSU Entities", 
+            font=("Segoe UI", 12, "bold"), 
+            fg="#333333", 
+            bg="#FFFFFF"
+        ).pack(anchor="w", pady=(0, 15))
 
-        self.entity_combo = ttk.Combobox(tab_view, width=40, state="readonly")
-        self.entity_combo.pack(pady=10)
+        self.entity_combo = ttk.Combobox(tab_view, font=("Segoe UI", 10), state="readonly")
+        self.entity_combo.pack(fill="x", pady=(0, 15))
 
-        self.balance_label = tk.Label(tab_view, text="", font=("Arial", 12))
-        self.balance_label.pack(pady=10)
+        # Balance Card Container
+        bal_card = tk.Frame(tab_view, bg="#F0F2F5", padx=15, pady=15)
+        bal_card.pack(fill="x", pady=(0, 20))
 
-        # ✅ This calls the method defined below
-        tk.Button(tab_view, text="View Balance", command=self.show_balance).pack(pady=5)
+        tk.Label(bal_card, text="Current Balance", font=("Segoe UI", 9), fg="#666666", bg="#F0F2F5").pack(anchor="w")
+        self.balance_label = tk.Label(bal_card, text="--.-- SR", font=("Segoe UI", 18, "bold"), fg="#006633", bg="#F0F2F5")
+        self.balance_label.pack(anchor="w", pady=(2, 0))
+
+        # View button
+        self.view_btn = tk.Button(
+            tab_view, 
+            text="Refresh Balance", 
+            font=("Segoe UI", 10, "bold"), 
+            bg="#006633", 
+            fg="white", 
+            bd=0, 
+            relief="flat",
+            activebackground="#004d26",
+            activeforeground="white",
+            command=self.show_balance
+        )
+        self.view_btn.pack(fill="x", ipady=8)
+        self.view_btn.bind("<Enter>", lambda e: self.view_btn.config(bg="#004d26"))
+        self.view_btn.bind("<Leave>", lambda e: self.view_btn.config(bg="#006633"))
 
         self.load_entities()
 
@@ -61,7 +97,7 @@ class AdminWindow:
 
         entity = self.session.query(KSUEntity).filter_by(name=name).first()
         if entity:
-            self.balance_label.config(text=f"Current balance: {entity.balance:.2f} SR")
+            self.balance_label.config(text=f"{entity.balance:.2f} SR")
         else:
             messagebox.showerror("Error", "Entity not found")
 
@@ -69,16 +105,37 @@ class AdminWindow:
     # ADD TAB
     # ==========================
     def setup_add_tab(self):
-        tab_add = tk.Frame(self.notebook)
-        self.notebook.add(tab_add, text="Add")
+        tab_add = tk.Frame(self.notebook, bg="#FFFFFF", padx=20, pady=20)
+        self.notebook.add(tab_add, text="Add Entity")
 
-        tk.Label(tab_add, text="Create New KSU Entity:", font=("Arial", 12)).pack(pady=10)
-        tk.Label(tab_add, text="Entity Name:", font=("Arial", 12)).pack(pady=5)
+        tk.Label(
+            tab_add, 
+            text="Create New KSU Entity", 
+            font=("Segoe UI", 12, "bold"), 
+            fg="#333333", 
+            bg="#FFFFFF"
+        ).pack(anchor="w", pady=(0, 15))
 
-        self.entity_entry = tk.Entry(tab_add, width=30, font=("Arial", 10))
-        self.entity_entry.pack(pady=5)
+        tk.Label(tab_add, text="Entity Name", font=("Segoe UI", 10, "bold"), fg="#666666", bg="#FFFFFF").pack(anchor="w", pady=(0, 5))
+        
+        self.entity_entry = tk.Entry(tab_add, font=("Segoe UI", 11), bg="#F0F2F5", bd=0, relief="flat", insertbackground="black")
+        self.entity_entry.pack(fill="x", ipady=8, pady=(0, 25))
 
-        tk.Button(tab_add, text="Submit", command=self.add_entity).pack(pady=15)
+        self.submit_btn = tk.Button(
+            tab_add, 
+            text="Submit Entity", 
+            font=("Segoe UI", 11, "bold"), 
+            bg="#006633", 
+            fg="white", 
+            bd=0, 
+            relief="flat",
+            activebackground="#004d26",
+            activeforeground="white",
+            command=self.add_entity
+        )
+        self.submit_btn.pack(fill="x", ipady=8)
+        self.submit_btn.bind("<Enter>", lambda e: self.submit_btn.config(bg="#004d26"))
+        self.submit_btn.bind("<Leave>", lambda e: self.submit_btn.config(bg="#006633"))
 
     def add_entity(self):
         """Add a new entity record"""
@@ -114,28 +171,76 @@ class AdminWindow:
     # MANAGE TAB
     # ==========================
     def setup_manage_tab(self):
-        tab_manage = tk.Frame(self.notebook)
-        self.notebook.add(tab_manage, text="Manage")
+        tab_manage = tk.Frame(self.notebook, bg="#FFFFFF", padx=20, pady=20)
+        self.notebook.add(tab_manage, text="Manage Operations")
 
-        tk.Button(
-            tab_manage, text="Pay Stipends",
-            command=self.pay_stipends, width=20, height=2
-        ).pack(pady=15)
+        tk.Label(
+            tab_manage, 
+            text="System Operations", 
+            font=("Segoe UI", 12, "bold"), 
+            fg="#333333", 
+            bg="#FFFFFF"
+        ).pack(anchor="w", pady=(0, 20))
 
-        tk.Button(
-            tab_manage, text="Cash Out",
-            command=self.cash_out, width=20, height=2
-        ).pack(pady=15)
+        # Pay Stipends Button
+        self.stipends_btn = tk.Button(
+            tab_manage, 
+            text="Pay Student Stipends (1000 SR)", 
+            font=("Segoe UI", 10, "bold"), 
+            bg="#1A5276", 
+            fg="white", 
+            bd=0, 
+            relief="flat", 
+            activebackground="#154360",
+            activeforeground="white",
+            command=self.pay_stipends
+        )
+        self.stipends_btn.pack(fill="x", ipady=10, pady=10)
+        self.stipends_btn.bind("<Enter>", lambda e: self.stipends_btn.config(bg="#154360"))
+        self.stipends_btn.bind("<Leave>", lambda e: self.stipends_btn.config(bg="#1A5276"))
 
-        tk.Button(
-            tab_manage, text="Back to Sign Up",
-            command=self.go_back, width=20, height=2
-        ).pack(pady=15)
+        # Cash Out Button
+        self.cash_btn = tk.Button(
+            tab_manage, 
+            text="Reset Entity Balances (Cash Out)", 
+            font=("Segoe UI", 10, "bold"), 
+            bg="#E74C3C", 
+            fg="white", 
+            bd=0, 
+            relief="flat", 
+            activebackground="#C0392B",
+            activeforeground="white",
+            command=self.cash_out
+        )
+        self.cash_btn.pack(fill="x", ipady=10, pady=10)
+        self.cash_btn.bind("<Enter>", lambda e: self.cash_btn.config(bg="#C0392B"))
+        self.cash_btn.bind("<Leave>", lambda e: self.cash_btn.config(bg="#E74C3C"))
+
+        # Separator
+        sep = tk.Frame(tab_manage, height=1, bg="#E0E0E0")
+        sep.pack(fill="x", pady=15)
+
+        # Back to login Button
+        self.back_btn = tk.Button(
+            tab_manage, 
+            text="Log Out", 
+            font=("Segoe UI", 10, "bold"), 
+            bg="#757575", 
+            fg="white", 
+            bd=0, 
+            relief="flat", 
+            activebackground="#616161",
+            activeforeground="white",
+            command=self.go_back
+        )
+        self.back_btn.pack(fill="x", ipady=10, pady=10)
+        self.back_btn.bind("<Enter>", lambda e: self.back_btn.config(bg="#616161"))
+        self.back_btn.bind("<Leave>", lambda e: self.back_btn.config(bg="#757575"))
 
     def pay_stipends(self):
         """Deposit 1000 SR to each student's wallet"""
         try:
-            from Student import Student
+            from student import Student
             from wallet import Wallet
 
             students = self.session.query(Student).all()
@@ -161,7 +266,10 @@ class AdminWindow:
 
     def go_back(self):
         """Return to sign-up window"""
+        self.on_close()
+        from signup_window import signup
+        signup()
+
+    def on_close(self):
         self.session.close()
         self.root.destroy()
-        from signup import signup
-        signup()

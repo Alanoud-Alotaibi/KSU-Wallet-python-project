@@ -1,6 +1,6 @@
 from database import Base, engine, SessionLocal
 from admin import Admin
-from Student import Student
+from student import Student
 from wallet import Wallet
 from signup import signup
 from sqlalchemy import func
@@ -17,39 +17,41 @@ def generate_wallet(session, wallet_type):
 def initialize_database():
     Base.metadata.create_all(engine) #this creates all the tables
     session = SessionLocal()
+    try:
+        admin_count = session.query(func.count(Admin.admin_id)).scalar() #checks how many admins are in the system
+        if admin_count == 0: #if there is no admin it creates one
+            admin = Admin(admin_id="1234567890", password="admin123")
+            session.add(admin)
 
-    admin_count = session.query(func.count(Admin.admin_id)).scalar() #checks how many admins are in the system
-    if admin_count == 0: #if there is no admin it creates one
-        admin = Admin(admin_id="1234567890", password="admin123")
-        session.add(admin)
+        student_count = session.query(func.count(Student.student_id)).scalar() #checks how many student in the database
+        if student_count < 2:
+            wallet1 = generate_wallet(session, "student")
+            s1 = Student(
+                student_id="1234543210",
+                first_name="Demo",
+                last_name="User",
+                email="demo@student.ksu.edu.sa",
+                phone_num="0555555555",
+                password="student123",
+                wallet_number=wallet1,
+            )
+            session.add(s1)
 
-    student_count = session.query(func.count(Student.student_id)).scalar() #checks how many student in the database
-    if student_count < 2:
-        wallet1 = generate_wallet(session, "student")
-        s1 = Student(
-            student_id="123454321",
-            first_name="Demo",
-            last_name="User",
-            email="demo@student.ksu.edu.sa",
-            phone_num="0555555555",
-            password="student123",
-            wallet_number=wallet1,
-        )
-        session.add(s1)
+            wallet2 = generate_wallet(session, "student")
+            s2 = Student(
+                student_id="1111111111",
+                first_name="Example",
+                last_name="Person",
+                email="example@student.ksu.edu.sa",
+                phone_num="0566666666",
+                password="student123",
+                wallet_number=wallet2,
+            )
+            session.add(s2)
 
-        wallet2 = generate_wallet(session, "student")
-        s2 = Student(
-            student_id="1111111111",
-            first_name="Example",
-            last_name="Person",
-            email="example@student.ksu.edu.sa",
-            phone_num="0566666666",
-            password="student123",
-            wallet_number=wallet2,
-        )
-        session.add(s2)
-
-    session.commit()
+        session.commit()
+    finally:
+        session.close()
 
 
 def main():
