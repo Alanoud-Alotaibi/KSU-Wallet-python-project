@@ -1,26 +1,35 @@
-# python-project
-this is how the classes will be split up.
+# KSU Wallet Python Project
 
-* there will be a main class
+This is a Python-based desktop application for KSU Wallet using Tkinter for the GUI and SQLAlchemy (SQLite) for the database. The system allows students to sign up, log in, view their wallet balances, transfer money to other students, and make payments to KSU campus entities (like the cafeteria or bookstore). It also includes an Admin panel to manage campus organizations, deposit monthly stipends, and reset balances.
 
-  
-part1:
-1. signup_window (gui)
-2. student (student’s account info)
+## How to Run the Project
 
-part2:
-1. login_window (gui)
+1. Install the required dependencies:
+   ```bash
+   pip install sqlalchemy
+   ```
+2. Run the main file to start the application:
+   ```bash
+   python main.py
+   ```
 
+## Project Structure & Split of Work
 
-part3:
-1. student_wallet_window (gui)
-2. wallet (All wallet accounts in the system)
-  
+The project is split into four main parts:
 
-part4:
-1. admin_window (gui)
-2. admin (stores the admin id and password)
-3. database  (creates and manages your database connection.)
-4. KSUEntity (A campus organization that has its own wallet.)
+### Part 1: Registration
+* **signup_window.py**: GUI for student registration.
+* **student.py**: Model containing student account details.
 
+### Part 2: Authentication
+* **login.py**: GUI for student and admin login validation.
+* **admin.py**: Model containing admin credentials.
 
+### Part 3: Student Wallet
+* **student_wallet_window.py**: GUI dashboard for students to check balances and make payments.
+* **wallet.py**: Model managing all active wallet balances in the system.
+
+### Part 4: Administration & Database
+* **admin_window.py**: GUI for administrators to add KSU entities, pay stipends (1000 SR), and cash out balances.
+* **database.py**: Sets up and manages the SQLAlchemy database connection.
+* **KSUEntity.py**: Model representing campus organizations that can accept wallet payments.
